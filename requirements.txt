@@ -1,0 +1,13 @@
+discum
+inputimeout
+discord_webhook
+flask
+flask-cors
+requests
+colorama
+google-genai
+pyTelegramBotAPI
+numpy
+Pillow
+opencv-python
+pytesseract

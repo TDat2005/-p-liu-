@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0a0e1a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="OwO Bot">
+    <meta name="description" content="Premium Dashboard for Discord OwO Selfbot — Monitor, configure and control your bot.">
+    <link rel="manifest" href="/static/manifest.json">
+    <title>OwO Bot — Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+    <link rel="stylesheet" href="/static/css/style.css?v=2">
+</head>
+<body>
+    <!-- Background Effects -->
+    <div class="bg-effects">
+        <div class="bg-orb bg-orb-1"></div>
+        <div class="bg-orb bg-orb-2"></div>
+        <div class="bg-orb bg-orb-3"></div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <div class="app-shell">
+        <!-- Top Bar -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <div class="bot-avatar" id="bot-avatar">
+                    <span class="avatar-emoji">🐾</span>
+                    <span class="status-indicator" id="status-indicator"></span>
+                </div>
+                <div class="bot-info">
+                    <h1 class="bot-name">OwO Bot</h1>
+                    <span class="bot-status-text" id="bot-status-text">Đang kết nối...</span>
+                </div>
+            </div>
+            <div class="topbar-actions">
+                <button id="btn-restart" class="icon-btn" title="Khởi động lại">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><polyline points="3 3 3 8 8 8"></polyline></svg>
+                </button>
+                <button id="btn-toggle-power" class="icon-btn" title="Tạm dừng / Tiếp tục">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path><line x1="12" y1="2" x2="12" y2="12"></line></svg>
+                </button>
+                <button id="btn-menu" class="icon-btn" title="Menu">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="main-content" id="main-content">
+            <!-- ==================== TAB: DASHBOARD ==================== -->
+            <section class="tab-panel active" id="panel-dashboard">
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card" data-color="violet">
+                        <div class="stat-icon">⚔️</div>
+                        <div class="stat-info">
+                            <span class="stat-label">Hunt</span>
+                            <span class="stat-value" id="val-hunt">0</span>
+                        </div>
+                    </div>
+                    <div class="stat-card" data-color="blue">
+                        <div class="stat-icon">🛡️</div>
+                        <div class="stat-info">
+                            <span class="stat-label">Battle</span>
+                            <span class="stat-value" id="val-battle">0</span>
+                        </div>
+                    </div>
+                    <div class="stat-card" data-color="emerald">
+                        <div class="stat-icon">🙏</div>
+                        <div class="stat-info">
+                            <span class="stat-label">Pray</span>
+                            <span class="stat-value" id="val-pray">0</span>
+                        </div>
+                    </div>
+                    <div class="stat-card" data-color="amber">
+                        <div class="stat-icon">💬</div>
+                        <div class="stat-info">
+                            <span class="stat-label">Text</span>
+                            <span class="stat-value" id="val-texts">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Channel Info Bar -->
+                <div class="info-bar glass-card">
+                    <div class="info-bar-item">
+                        <span class="info-label">📡 Kênh hiện tại</span>
+                        <span class="info-value" id="val-channel">Loading...</span>
+                    </div>
+                    <div class="info-bar-item">
+                        <span class="info-label">📊 Tổng lệnh</span>
+                        <span class="info-value" id="val-totalcmd">0</span>
+                    </div>
+                    <div class="info-bar-item">
+                        <button id="btn-test-alarm" class="btn-alarm-test">🔔 Test</button>
+                        <button id="btn-reset-stats" class="btn-secondary" style="margin-left: 8px; color: #ff6b6b; border-color: rgba(255,107,107,0.3);">🗑️ Reset Số Đếm</button>
+                    </div>
+                </div>
+
+                <!-- OwO Checklist -->
+                <div class="checklist-card glass-card">
+                    <div class="checklist-header">
+                        <h2>📋 OwO Checklist</h2>
+                        <div class="checklist-actions">
+                            <a href="https://top.gg/bot/408785106942164992/vote" target="_blank" class="btn-vote">🗳️ Vote OwO</a>
+                            <button id="btn-refresh-checklist" class="btn-secondary">🔄 Refresh</button>
+                        </div>
+                    </div>
+                    <div class="checklist-timer" id="checklist-timer">Bấm Refresh để kiểm tra</div>
+                    <div class="checklist-list" id="checklist-list">
+                        <div class="checklist-item pending"><span class="cl-icon">⬜</span><span class="cl-text">Daily</span></div>
+                        <div class="checklist-item pending"><span class="cl-icon">⬜</span><span class="cl-text">Vote</span></div>
+                        <div class="checklist-item pending"><span class="cl-icon">⬜</span><span class="cl-text">Cookie</span></div>
+                        <div class="checklist-item pending"><span class="cl-icon">⬜</span><span class="cl-text">Quest</span></div>
+                        <div class="checklist-item pending"><span class="cl-icon">⬜</span><span class="cl-text">Lootboxes</span></div>
+                        <div class="checklist-item pending"><span class="cl-icon">⬜</span><span class="cl-text">Weapon Crates</span></div>
+                        <div class="checklist-item pending"><span class="cl-icon">⬜</span><span class="cl-text">Checklist Rewards</span></div>
+                    </div>
+                </div>
+
+                <!-- Live Console -->
+                <div class="console-card glass-card">
+                    <div class="console-header">
+                        <h2>
+                            <span class="console-dot"></span>
+                            Live Console
+                        </h2>
+                        <button id="btn-clear-console" class="btn-ghost" title="Xoá logs">Xoá</button>
+                    </div>
+                    <div class="terminal" id="terminal-output">
+                        <p class="log-info">Đang chờ kết nối từ bot...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB: CÀI ĐẶT ==================== -->
+            <section class="tab-panel" id="panel-settings">
+                <!-- Token Section -->
+                <div class="settings-group glass-card">
+                    <div class="settings-group-header">
+                        <h2>🔑 Discord Token</h2>
+                    </div>
+                    <div class="token-section">
+                        <div class="token-input-wrap">
+                            <input type="password" id="input-token" class="form-input" placeholder="Nhập Discord Token...">
+                            <button id="btn-toggle-token-vis" class="btn-icon-inline" title="Hiện/Ẩn token">
+                                <svg id="icon-eye" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            </button>
+                        </div>
+                        <div class="token-actions">
+                            <button id="btn-validate-token" class="btn-secondary">Xác thực</button>
+                            <button id="btn-save-token" class="btn-primary-sm">Lưu Token</button>
+                        </div>
+                        <div id="token-result" class="token-result hidden">
+                            <img id="token-avatar" class="token-avatar" src="" alt="">
+                            <div class="token-user-info">
+                                <span class="token-username" id="token-username"></span>
+                                <span class="token-id" id="token-userid"></span>
+                            </div>
+                            <span class="badge badge-success">✓ Hợp lệ</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Channel Section -->
+                <div class="settings-group glass-card">
+                    <div class="settings-group-header">
+                        <h2>📡 Channel ID</h2>
+                    </div>
+                    <div class="inline-input-group">
+                        <input type="text" id="input-channel" class="form-input" placeholder="Nhập Channel ID...">
+                        <button id="btn-save-channel" class="btn-primary-sm">Lưu</button>
+                    </div>
+                </div>
+
+                <!-- Boss Channel Section -->
+                <div class="settings-group glass-card">
+                    <div class="settings-group-header">
+                        <h2>👹 Boss Channel IDs <span style="opacity:.5;font-size:11px;">(Mỗi dòng 1 ID)</span></h2>
+                    </div>
+                    <div class="form-field">
+                        <textarea id="input-boss-channels" class="form-input" rows="3" placeholder="Nhập ID kênh đánh Boss..."></textarea>
+                        <button id="btn-save-boss-channels" class="btn-primary-sm" style="margin-top: 8px;">Lưu</button>
+                    </div>
+                </div>
+
+                <!-- HuntBot Reminder Channel Section -->
+                <div class="settings-group glass-card">
+                    <div class="settings-group-header">
+                        <h2>🤖 HuntBot Reminder Channel ID</h2>
+                    </div>
+                    <p class="gem-description" style="margin-bottom: 8px;">Kênh DM của bot báo thức (để tự động thả lại HuntBot khi nhận được tin nhắn).</p>
+                    <div class="inline-input-group">
+                        <input type="text" id="input-huntbot-reminder" class="form-input" placeholder="Nhập ID kênh DM của bot nhắc nhở...">
+                        <button id="btn-save-huntbot-reminder" class="btn-primary-sm">Lưu</button>
+                    </div>
+                </div>
+
+                <!-- Bot Modes -->
+                <div class="settings-group glass-card">
+                    <div class="settings-group-header">
+                        <h2>🤖 Human Mode (Lịch Trình Tự Động)</h2>
+                    </div>
+                    <p class="gem-description" style="margin-bottom: 8px;">Giả lập sinh hoạt của người thật (cày ngày, ngủ đêm) để qua mặt Discord.</p>
+                    
+                    <div class="toggle-card" data-setting="human_mode" style="margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.1); padding: 10px; border-radius: 8px;">
+                        <div class="toggle-card-info">
+                            <span class="toggle-card-icon">🧠</span>
+                            <div>
+                                <span class="toggle-card-title">Bật Human Mode</span>
+                                <span class="toggle-card-desc">Tự động chèn giờ đi ngủ và ngủ trưa</span>
+                            </div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="toggle-hm-enable">
+                            <span class="switch-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="toggle-card" data-setting="unlimited_spam" style="margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.1); padding: 10px; border-radius: 8px;">
+                        <div class="toggle-card-info">
+                            <span class="toggle-card-icon">🔥</span>
+                            <div>
+                                <span class="toggle-card-title">Cày Tối Đa (Ban ngày)</span>
+                                <span class="toggle-card-desc">Bỏ qua KPI, spam bục mặt lúc thức</span>
+                            </div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="toggle-hm-unlimited">
+                            <span class="switch-slider"></span>
+                        </label>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 10px;">
+                        <div class="form-field">
+                            <label style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px; display: block;">Mục tiêu (Trận/ngày)</label>
+                            <input type="number" id="input-hm-target" class="form-input" placeholder="VD: 3000">
+                        </div>
+                        <div class="form-field">
+                            <label style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px; display: block;">Giờ đi ngủ (0-23)</label>
+                            <input type="number" id="input-hm-sleep-start" class="form-input" placeholder="VD: 23">
+                        </div>
+                        <div class="form-field">
+                            <label style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px; display: block;">Độ dài giấc ngủ (Giờ)</label>
+                            <input type="number" id="input-hm-sleep-hours" class="form-input" placeholder="VD: 4">
+                        </div>
+                    </div>
+                    
+                    <button id="btn-save-human-mode" class="btn-primary-sm" style="margin-top: 10px; width: 100%;">Lưu Cấu Hình Human Mode</button>
+                </div>
+                
+                <div class="settings-group glass-card">
+                    <div class="settings-group-header">
+                        <h2>🛑 Dừng Tự Động Theo Lệnh</h2>
+                    </div>
+                    <p class="gem-description" style="margin-bottom: 8px;">Tự ngắt kết nối sau khi đạt tổng số lệnh (Nhập false để vô hiệu hóa).</p>
+                    <div class="inline-input-group">
+                        <input type="text" id="input-stop-at-count" class="form-input" placeholder="VD: 3000 hoặc false">
+                        <button id="btn-save-stop-at-count" class="btn-primary-sm">Lưu</button>
+                    </div>
+                </div>
+
+                <div class="settings-group glass-card">
+                    <div class="settings-group-header">
+                        <h2>🎮 Chế Độ Bot</h2>
+                    </div>
+                    <div class="toggle-grid">
+                        <div class="toggle-card" data-setting="gm">
+                            <div class="toggle-card-info">
+                                <span class="toggle-card-icon">💎</span>
+                                <div>
+                                    <span class="toggle-card-title">Gems Mode</span>
+                                    <span class="toggle-card-desc">Tự động sử dụng gems</span>
+                                </div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="toggle-gm">
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+                        <div class="toggle-card" data-setting="sm">
+                            <div class="toggle-card-info">
+                                <span class="toggle-card-icon">😴</span>
+                                <div>
+                                    <span class="toggle-card-title">Sleep Mode</span>
+                                    <span class="toggle-card-desc">Nghỉ giữa các vòng</span>
+                                </div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="toggle-sm">
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+                        <div class="toggle-card" data-setting="pm">
+                            <div class="toggle-card-info">
+                                <span class="toggle-card-icon">🙏</span>
+                                <div>
+                                    <span class="toggle-card-title">Pray Mode</span>
+                                    <span class="toggle-card-desc">Tự động pray/curse</span>
+                                </div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="toggle-pm">
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+                        <div class="toggle-card" data-setting="daily">
+                            <div class="toggle-card-info">
+                                <span class="toggle-card-icon">📅</span>
+                                <div>
+                                    <span class="toggle-card-title">Daily Mode</span>
+                                    <span class="toggle-card-desc">Tự claim daily reward</span>
+                                </div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="toggle-daily">
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="toggle-card" data-setting="auto_checklist">
+                            <div class="toggle-card-info">
+                                <span class="toggle-card-icon">✅</span>
+                                <div>
+                                    <span class="toggle-card-title">Auto Quest/Checklist</span>
+                                    <span class="toggle-card-desc">Tự động báo cáo Quest, làm OCL và Oweekly</span>
+                                </div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="toggle-auto-checklist">
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="toggle-card" data-setting="auto-huntbot">
+                            <div class="toggle-card-info">
+                                <span class="toggle-card-icon">🤖</span>
+                                <div>
+                                    <span class="toggle-card-title">Auto HuntBot</span>
+                                    <span class="toggle-card-desc">Tự động thả lại HuntBot khi bot nhắc</span>
+                                </div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="toggle-auto-huntbot">
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="toggle-card" data-setting="boss">
+                            <div class="toggle-card-info">
+                                <span class="toggle-card-icon">👹</span>
+                                <div>
+                                    <span class="toggle-card-title">Boss Farm</span>
+                                    <span class="toggle-card-desc">Tự động đánh Boss</span>
+                                </div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="toggle-boss">
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="toggle-card" data-setting="boss-only-x2">
+                            <div class="toggle-card-info">
+                                <span class="toggle-card-icon">🎯</span>
+                                <div>
+                                    <span class="toggle-card-title">Chỉ đánh Boss x2</span>
+                                    <span class="toggle-card-desc">Bỏ qua rương nếu không có x2</span>
+                                </div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="toggle-boss-only-x2">
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="toggle-card" data-setting="solve-enable">
+                            <div class="toggle-card-info">
+                                <span class="toggle-card-icon">🤖</span>
+                                <div>
+                                    <span class="toggle-card-title">Solve Captcha</span>
+                                    <span class="toggle-card-desc">Tự giải Web Captcha (Yes-Captcha)</span>
+                                </div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="toggle-solve">
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="toggle-card" data-setting="change">
+                            <div class="toggle-card-info">
+                                <span class="toggle-card-icon">🔀</span>
+                                <div>
+                                    <span class="toggle-card-title">Change Channel</span>
+                                    <span class="toggle-card-desc">Tự đổi kênh ngẫu nhiên</span>
+                                </div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="toggle-change">
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+                        <div class="toggle-card" data-setting="auto_phrase">
+                            <div class="toggle-card-info">
+                                <span class="toggle-card-icon">💬</span>
+                                <div>
+                                    <span class="toggle-card-title">Auto Phrase</span>
+                                    <span class="toggle-card-desc">Tự động chat ngẫu nhiên chống ban</span>
+                                </div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="toggle-auto-phrase">
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+                        <div class="toggle-card" data-setting="send-owo">
+                            <div class="toggle-card-info">
+                                <span class="toggle-card-icon">🐾</span>
+                                <div>
+                                    <span class="toggle-card-title">Send "OwO"</span>
+                                    <span class="toggle-card-desc">Tự động gửi "owo" để farm EXP</span>
+                                </div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="toggle-send-owo">
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+                        <div class="toggle-card" data-setting="enable_delay_between_cmds">
+                            <div class="toggle-card-info">
+                                <span class="toggle-card-icon">⏱️</span>
+                                <div>
+                                    <span class="toggle-card-title">Delay Hunt/Battle</span>
+                                    <span class="toggle-card-desc">Bật/tắt delay giữa hunt và battle</span>
+                                </div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="toggle-delay-between-cmds">
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+                        <div class="toggle-card" data-setting="abbreviate_commands">
+                            <div class="toggle-card-info">
+                                <span class="toggle-card-icon">🔤</span>
+                                <div>
+                                    <span class="toggle-card-title">Viết Tắt Lệnh</span>
+                                    <span class="toggle-card-desc">Dùng h, b, inv, cl, wc thay cho hunt, battle, inventory, checklist, crate</span>
+                                </div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="toggle-abbreviate-commands">
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+                        <div class="toggle-card" data-setting="auto_accept_battle">
+                            <div class="toggle-card-info">
+                                <span class="toggle-card-icon">⚔️</span>
+                                <div>
+                                    <span class="toggle-card-title">Auto Accept Battle</span>
+                                    <span class="toggle-card-desc">Tự chấp nhận lời mời đấu</span>
+                                </div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="toggle-auto-battle">
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+                        <div class="toggle-card" data-setting="auto_respond">
+                            <div class="toggle-card-info">
+                                <span class="toggle-card-icon">🤖</span>
+                                <div>
+                                    <span class="toggle-card-title">Auto Respond AI</span>
+                                    <span class="toggle-card-desc">Tự trả lời DM bằng AI Gemini</span>
+                                </div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="toggle-auto-respond">
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Advanced Settings -->
+                <div class="settings-group glass-card">
+                    <div class="settings-group-header">
+                        <h2>🔧 Cài Đặt Nâng Cao</h2>
+                    </div>
+                    
+                    <div class="form-field">
+                        <label class="form-label">🐾 Prefix Lệnh OwO</label>
+                        <div class="inline-input-group">
+                            <input type="text" id="input-prefix" class="form-input" placeholder="Mặc định là owo, ví dụ: owo, OwO, Owo">
+                            <button id="btn-save-prefix" class="btn-primary-sm">Lưu</button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-field">
+                        <label class="form-label">🙏 Pray Target ID</label>
+                        <div class="inline-input-group">
+                            <input type="text" id="input-pray-target" class="form-input" placeholder="Để trống = pray bản thân">
+                            <button id="btn-save-pray" class="btn-primary-sm">Lưu</button>
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <label class="form-label">👍 Rep Target ID</label>
+                        <div class="inline-input-group">
+                            <input type="text" id="input-rep-target" class="form-input" placeholder="User ID để rep lúc 14:00">
+                            <button id="btn-save-rep" class="btn-primary-sm">Lưu</button>
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <label class="form-label">🔀 Danh sách Channel ID <span style="opacity:.5;font-size:11px;">(mỗi dòng 1 ID)</span></label>
+                        <textarea id="input-change-channels" class="form-input" rows="3" placeholder="890222564260053022&#10;123456789012345678&#10;..."></textarea>
+                        <button id="btn-save-change-channels" class="btn-primary-sm" style="margin-top: 8px;">Lưu Channel List</button>
+                    </div>
+
+                    <div class="form-field">
+                        <label class="form-label">😴 Sleep Range (giây)</label>
+                        <div class="range-input-group">
+                            <input type="number" step="any" id="input-sleep-min" class="form-input small" placeholder="Min" value="180">
+                            <span class="range-separator">—</span>
+                            <input type="number" step="any" id="input-sleep-max" class="form-input small" placeholder="Max" value="240">
+                            <button id="btn-save-sleep" class="btn-primary-sm">Lưu</button>
+                        </div>
+                    </div>
+
+
+
+                    <div class="form-field">
+                        <label class="form-label">🔑 Yes-Captcha API Key</label>
+                        <div class="token-input-wrap">
+                            <input type="password" id="input-capsolver-key" class="form-input" placeholder="Nhập Yes-Captcha API Key...">
+                            <button id="btn-toggle-capsolver-vis" class="btn-icon-inline" title="Hiện/Ẩn key">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            </button>
+                        </div>
+                        <button id="btn-save-capsolver" class="btn-primary-sm" style="margin-top: 8px;">Lưu Key</button>
+                    </div>
+
+                </div>
+
+                <!-- Telegram Bot Alert Section -->
+                <div class="settings-group glass-card">
+                    <div class="settings-group-header">
+                        <h2>🤖 Cảnh Báo Telegram Bot</h2>
+                    </div>
+                    <p class="gem-description" style="margin-bottom: 12px;">Tự động spam tin nhắn Telegram liên tục khi phát hiện Captcha. Điện thoại sẽ kêu thông báo liên tục cho đến khi bạn giải!</p>
+                    
+                    <div class="toggle-card" data-setting="telegram-bot-enable" style="margin-bottom: 12px;">
+                        <div class="toggle-card-info">
+                            <span class="toggle-card-icon">🔔</span>
+                            <div>
+                                <span class="toggle-card-title">Bật Telegram Bot</span>
+                                <span class="toggle-card-desc">Spam tin nhắn khi có captcha</span>
+                            </div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="toggle-telegram-bot">
+                            <span class="switch-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="form-field" style="margin-bottom: 10px;">
+                        <label class="form-label">🔑 Bot Token <span style="opacity:.5;font-size:11px;">(lấy từ @BotFather)</span></label>
+                        <div class="inline-input-group">
+                            <input type="password" id="input-tg-bot-token" class="form-input" placeholder="123456:ABC-DEF1234ghIkl-zyx57W2v...">
+                            <button id="btn-toggle-tg-token" class="btn-primary-sm" title="Hiện/ẩn">👁</button>
+                            <button id="btn-save-tg-bot-token" class="btn-primary-sm">Lưu</button>
+                        </div>
+                    </div>
+
+                    <div class="form-field" style="margin-bottom: 10px;">
+                        <label class="form-label">💬 Chat ID <span style="opacity:.5;font-size:11px;">(tự động lấy)</span></label>
+                        <div class="inline-input-group">
+                            <input type="text" id="input-tg-chat-id" class="form-input" placeholder="Bấm nút bên cạnh để tự động lấy..." readonly>
+                            <button id="btn-get-chat-id" class="btn-primary-sm" title="Tự động lấy Chat ID">🔍</button>
+                        </div>
+                    </div>
+
+                    <button id="btn-test-telegram-bot" class="btn-secondary" style="width: 100%; height: 38px;">📨 Test Gửi Tin Nhắn</button>
+                    
+                </div>
+
+                <!-- Ntfy Push Notification Section -->
+                <div class="settings-group glass-card">
+                    <div class="settings-group-header">
+                        <h2>📢 Ntfy Push Alert</h2>
+                    </div>
+                    <p class="gem-description" style="margin-bottom: 12px;">Gửi thông báo khẩn cấp qua Ntfy.sh — <strong>bypass chế độ Không Làm Phiền (DND)</strong> trên Android. Điện thoại sẽ kêu dù đang im lặng!</p>
+                    
+                    <div class="toggle-card" data-setting="ntfy-enable" style="margin-bottom: 12px;">
+                        <div class="toggle-card-info">
+                            <span class="toggle-card-icon">📢</span>
+                            <div>
+                                <span class="toggle-card-title">Bật Ntfy Alert</span>
+                                <span class="toggle-card-desc">Push notification ưu tiên cao nhất</span>
+                            </div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="toggle-ntfy">
+                            <span class="switch-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="form-field" style="margin-bottom: 10px;">
+                        <label class="form-label">📌 Topic <span style="opacity:.5;font-size:11px;">(tên bất kỳ, phải trùng với app)</span></label>
+                        <div class="inline-input-group">
+                            <input type="text" id="input-ntfy-topic" class="form-input" placeholder="owo-captcha-alert">
+                            <button id="btn-save-ntfy-topic" class="btn-primary-sm">Lưu</button>
+                        </div>
+                    </div>
+
+                    <button id="btn-test-ntfy" class="btn-secondary" style="width: 100%; height: 38px;">📢 Test Push Notification</button>
+                    
+                </div>
+
+                <!-- Custom Phrases Library -->
+                <div class="settings-group glass-card">
+                    <div class="settings-group-header">
+                        <h2>💬 Thư Viện Auto Phrase</h2>
+                    </div>
+                    <p class="gem-description" style="margin-bottom: 12px;">Nhập các câu bot dùng để chat ngẫu nhiên (mỗi câu <strong>1 dòng</strong>). Tránh viết quá giống người máy để chống ban.</p>
+                    <div class="form-field" style="margin-bottom: 0;">
+                        <textarea id="input-custom-phrases" class="form-input" rows="5" placeholder="owo&#10;uwu&#10;ảo thật đấy&#10;..."></textarea>
+                        <button id="btn-save-phrases" class="btn-primary" style="margin-top: 12px; width: 100%;">Lưu Thư Viện</button>
+                    </div>
+                </div>
+
+                <!-- Delay Tuning -->
+                <div class="settings-group glass-card">
+                    <div class="settings-group-header">
+                        <h2>⏱️ Tuỳ Chỉnh Delay</h2>
+                    </div>
+                    <p class="gem-description" style="margin-bottom: 12px;">Tất cả giá trị tính bằng <strong>giây</strong>. Bot sẽ random trong khoảng Min — Max.</p>
+
+                    <div class="form-field">
+                        <label class="form-label">⚔️ Hunt/Battle Cycle <span class="delay-hint">Delay giữa mỗi vòng farm</span></label>
+                        <div class="range-input-group">
+                            <input type="number" step="any" id="input-delay-hunt-battle-min" class="form-input small" placeholder="Min" value="12">
+                            <span class="range-separator">—</span>
+                            <input type="number" step="any" id="input-delay-hunt-battle-max" class="form-input small" placeholder="Max" value="15">
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <label class="form-label">🔄 Giữa 2 Lệnh <span class="delay-hint">Delay giữa hunt ↔ battle (tối thiểu 3s chống captcha)</span></label>
+                        <div class="range-input-group">
+                            <input type="number" step="any" id="input-delay-between-min" class="form-input small" placeholder="Min" value="3">
+                            <span class="range-separator">—</span>
+                            <input type="number" step="any" id="input-delay-between-max" class="form-input small" placeholder="Max" value="5">
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <label class="form-label">🙏 Pray Interval <span class="delay-hint">Khoảng cách giữa các lần pray</span></label>
+                        <div class="range-input-group">
+                            <input type="number" step="any" id="input-delay-pray-min" class="form-input small" placeholder="Min" value="300">
+                            <span class="range-separator">—</span>
+                            <input type="number" step="any" id="input-delay-pray-max" class="form-input small" placeholder="Max" value="600">
+                        </div>
+                    </div>
+
+
+
+                    <div class="form-field">
+                        <label class="form-label">💬 Auto Phrase Interval <span class="delay-hint">Khoảng cách chat ngẫu nhiên</span></label>
+                        <div class="range-input-group">
+                            <input type="number" step="any" id="input-delay-phrase-min" class="form-input small" placeholder="Min" value="180">
+                            <span class="range-separator">—</span>
+                            <input type="number" step="any" id="input-delay-phrase-max" class="form-input small" placeholder="Max" value="300">
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <label class="form-label">😴 Sleep Trigger <span class="delay-hint">Bao lâu thì nghỉ 1 lần</span></label>
+                        <div class="range-input-group">
+                            <input type="number" step="any" id="input-delay-sleep-trigger-min" class="form-input small" placeholder="Min" value="600">
+                            <span class="range-separator">—</span>
+                            <input type="number" step="any" id="input-delay-sleep-trigger-max" class="form-input small" placeholder="Max" value="1000">
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <label class="form-label">🏷️ Sell Interval <span class="delay-hint">Khoảng cách tự bán</span></label>
+                        <div class="range-input-group">
+                            <input type="number" step="any" id="input-delay-sell-min" class="form-input small" placeholder="Min" value="600">
+                            <span class="range-separator">—</span>
+                            <input type="number" step="any" id="input-delay-sell-max" class="form-input small" placeholder="Max" value="1000">
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <label class="form-label">🔀 Change Channel <span class="delay-hint">Khoảng cách đổi kênh</span></label>
+                        <div class="range-input-group">
+                            <input type="number" step="any" id="input-delay-change-min" class="form-input small" placeholder="Min" value="600">
+                            <span class="range-separator">—</span>
+                            <input type="number" step="any" id="input-delay-change-max" class="form-input small" placeholder="Max" value="1500">
+                        </div>
+                    </div>
+
+                    <button id="btn-save-delays" class="btn-primary" style="margin-top: 12px; width: 100%;">💾 Lưu Tất Cả Delay</button>
+                </div>
+            </section>
+
+            <!-- ==================== TAB: GEMS ==================== -->
+            <section class="tab-panel" id="panel-gems">
+                <!-- Manual Gem Selector -->
+                <div class="settings-group glass-card">
+                    <div class="settings-group-header">
+                        <h2>💎 Chọn Gem Thủ Công</h2>
+                        <span class="badge badge-info" id="gem-selected-count">0 đã chọn</span>
+                    </div>
+                    <p class="gem-description">Chọn gem theo ID rồi bấm "Use" để gửi lệnh <code>owo use</code> ngay lập tức.</p>
+
+                    <!-- Star Gems 051-057 -->
+                    <div class="gem-type-section">
+                        <h3 class="gem-type-title">⭐ Star Gems <span class="gem-type-range">051 — 057</span></h3>
+                        <div class="gem-id-grid">
+                            <label class="gem-id-card" data-gemid="051"><input type="checkbox" class="gem-id-cb"><div class="gem-id-inner"><span class="gem-id-emoji">🔴</span><span class="gem-id-num">051</span></div></label>
+                            <label class="gem-id-card" data-gemid="052"><input type="checkbox" class="gem-id-cb"><div class="gem-id-inner"><span class="gem-id-emoji">🟠</span><span class="gem-id-num">052</span></div></label>
+                            <label class="gem-id-card" data-gemid="053"><input type="checkbox" class="gem-id-cb"><div class="gem-id-inner"><span class="gem-id-emoji">🟡</span><span class="gem-id-num">053</span></div></label>
+                            <label class="gem-id-card" data-gemid="054"><input type="checkbox" class="gem-id-cb"><div class="gem-id-inner"><span class="gem-id-emoji">🟢</span><span class="gem-id-num">054</span></div></label>
+                            <label class="gem-id-card" data-gemid="055"><input type="checkbox" class="gem-id-cb"><div class="gem-id-inner"><span class="gem-id-emoji">🔵</span><span class="gem-id-num">055</span></div></label>
+                            <label class="gem-id-card" data-gemid="056"><input type="checkbox" class="gem-id-cb"><div class="gem-id-inner"><span class="gem-id-emoji">🟣</span><span class="gem-id-num">056</span></div></label>
+                            <label class="gem-id-card" data-gemid="057"><input type="checkbox" class="gem-id-cb"><div class="gem-id-inner"><span class="gem-id-emoji">⚪</span><span class="gem-id-num">057</span></div></label>
+                        </div>
+                    </div>
+
+                    <!-- Gold Gems 065-071 -->
+                    <div class="gem-type-section">
+                        <h3 class="gem-type-title">🪙 Gold Gems <span class="gem-type-range">065 — 071</span></h3>
+                        <div class="gem-id-grid">
+                            <label class="gem-id-card" data-gemid="065"><input type="checkbox" class="gem-id-cb"><div class="gem-id-inner"><span class="gem-id-emoji">🔴</span><span class="gem-id-num">065</span></div></label>
+                            <label class="gem-id-card" data-gemid="066"><input type="checkbox" class="gem-id-cb"><div class="gem-id-inner"><span class="gem-id-emoji">🟠</span><span class="gem-id-num">066</span></div></label>
+                            <label class="gem-id-card" data-gemid="067"><input type="checkbox" class="gem-id-cb"><div class="gem-id-inner"><span class="gem-id-emoji">🟡</span><span class="gem-id-num">067</span></div></label>
+                            <label class="gem-id-card" data-gemid="068"><input type="checkbox" class="gem-id-cb"><div class="gem-id-inner"><span class="gem-id-emoji">🟢</span><span class="gem-id-num">068</span></div></label>
+                            <label class="gem-id-card" data-gemid="069"><input type="checkbox" class="gem-id-cb"><div class="gem-id-inner"><span class="gem-id-emoji">🔵</span><span class="gem-id-num">069</span></div></label>
+                            <label class="gem-id-card" data-gemid="070"><input type="checkbox" class="gem-id-cb"><div class="gem-id-inner"><span class="gem-id-emoji">🟣</span><span class="gem-id-num">070</span></div></label>
+                            <label class="gem-id-card" data-gemid="071"><input type="checkbox" class="gem-id-cb"><div class="gem-id-inner"><span class="gem-id-emoji">⚪</span><span class="gem-id-num">071</span></div></label>
+                        </div>
+                    </div>
+
+                    <!-- Nature Gems 072-078 -->
+                    <div class="gem-type-section">
+                        <h3 class="gem-type-title">🌿 Nature Gems <span class="gem-type-range">072 — 078</span></h3>
+                        <div class="gem-id-grid">
+                            <label class="gem-id-card" data-gemid="072"><input type="checkbox" class="gem-id-cb"><div class="gem-id-inner"><span class="gem-id-emoji">🔴</span><span class="gem-id-num">072</span></div></label>
+                            <label class="gem-id-card" data-gemid="073"><input type="checkbox" class="gem-id-cb"><div class="gem-id-inner"><span class="gem-id-emoji">🟠</span><span class="gem-id-num">073</span></div></label>
+                            <label class="gem-id-card" data-gemid="074"><input type="checkbox" class="gem-id-cb"><div class="gem-id-inner"><span class="gem-id-emoji">🟡</span><span class="gem-id-num">074</span></div></label>
+                            <label class="gem-id-card" data-gemid="075"><input type="checkbox" class="gem-id-cb"><div class="gem-id-inner"><span class="gem-id-emoji">🟢</span><span class="gem-id-num">075</span></div></label>
+                            <label class="gem-id-card" data-gemid="076"><input type="checkbox" class="gem-id-cb"><div class="gem-id-inner"><span class="gem-id-emoji">🔵</span><span class="gem-id-num">076</span></div></label>
+                            <label class="gem-id-card" data-gemid="077"><input type="checkbox" class="gem-id-cb"><div class="gem-id-inner"><span class="gem-id-emoji">🟣</span><span class="gem-id-num">077</span></div></label>
+                            <label class="gem-id-card" data-gemid="078"><input type="checkbox" class="gem-id-cb"><div class="gem-id-inner"><span class="gem-id-emoji">⚪</span><span class="gem-id-num">078</span></div></label>
+                        </div>
+                    </div>
+
+                    <div class="gem-actions-bar">
+                        <button id="btn-select-all-gems" class="btn-secondary">Chọn tất cả</button>
+                        <button id="btn-clear-gems" class="btn-secondary">Bỏ chọn</button>
+                        <button id="btn-use-selected-gems" class="btn-primary-sm">💎 Use Gems</button>
+                    </div>
+                </div>
+
+
+                <!-- Quick Actions -->
+                <div class="settings-group glass-card">
+                    <div class="settings-group-header">
+                        <h2>⚡ Thao Tác Nhanh</h2>
+                    </div>
+                    <div class="quick-actions">
+                        <button id="btn-use-gems" class="btn-action"><span>💎</span> Auto Use</button>
+                        <button id="btn-open-lootbox" class="btn-action"><span>📦</span> Lootbox</button>
+                        <button id="btn-open-crate" class="btn-action"><span>🎁</span> Crate</button>
+                        <button id="btn-sell-all" class="btn-action"><span>🏷️</span> Sell All</button>
+                        <button id="btn-check-inv" class="btn-action"><span>🎒</span> Inventory</button>
+                        <button id="btn-huntbot" class="btn-action" style="background: rgba(238, 90, 36, 0.15); border: 1px solid rgba(238, 90, 36, 0.3);"><span>🤖</span> HuntBot</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Hamburger Menu Overlay & Sidebar -->
+        <div id="side-menu-overlay" class="modal-overlay hidden" style="z-index: 400;"></div>
+        <div id="side-menu" class="side-menu">
+            <div class="side-menu-header">
+                <h2>OwO Menu</h2>
+                <button id="btn-close-menu" class="icon-btn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            <nav class="side-nav">
+                <button class="tab-btn active" data-tab="dashboard">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                    <span>Dashboard</span>
+                </button>
+                <button class="tab-btn" data-tab="settings">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                    <span>Cài Đặt</span>
+                </button>
+                <button class="tab-btn" data-tab="gems">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                    <span>Gems</span>
+                </button>
+            </nav>
+        </div>
+
+    <!-- Captcha Alert Modal -->
+    <div id="captcha-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content glass-card danger-glow">
+            <div class="modal-icon">⚠️</div>
+            <h2 class="danger-text">PHÁT HIỆN CAPTCHA</h2>
+            <p>Bot đang tạm dừng. Vui lòng giải Captcha ngay!</p>
+            <a href="https://owobot.com/captcha" target="_blank" id="btn-solve-captcha" class="btn-primary" style="display:block; text-align:center; margin-bottom:10px; background:linear-gradient(135deg,#ff6b6b,#ee5a24); text-decoration:none; font-size:16px; padding:12px 20px; border-radius:12px; font-weight:700; animation: dangerPulse 1s infinite alternate;">🔓 Giải Captcha Ngay</a>
+            <button id="btn-close-modal" class="btn-primary" style="background:rgba(255,255,255,0.1); width:100%;">Đã Hiểu</button>
+        </div>
+    </div>
+
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
