@@ -50,8 +50,8 @@ Một Selfbot tối tân tự động cày Cowoncy cho game OwO trên Discord. T
    ```bash
    pkg update -y && pkg upgrade -y
    pkg install python git -y
-   git clone https://github.com/ahihiyou20/discord-selfbot-owo-bot.git
-   cd discord-selfbot-owo-bot
+   git clone https://github.com/TDat2005/-p-liu-.git
+   cd -p-liu-
    pip install -r requirements.txt
    python main.py
    ```
@@ -78,4 +78,4 @@ OwO Bot đã nâng cấp giao diện tin nhắn lên dạng Components V2 (nút 
 ---
 
 ## 🤝 Đóng Góp & Hỗ Trợ
-Dự án được duy trì và nâng cấp liên tục để theo kịp các đợt update của OwO Bot. Nếu bạn tìm thấy lỗi, xin vui lòng tạo [Issues](https://github.com/ahihiyou20/discord-selfbot-owo-bot/issues). Cảm ơn bạn!
+Dự án được duy trì và nâng cấp liên tục để theo kịp các đợt update của OwO Bot. Nếu bạn tìm thấy lỗi, xin vui lòng tạo [Issues](https://github.com/TDat2005/-p-liu-/issues). Cảm ơn bạn!
