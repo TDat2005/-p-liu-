@@ -1192,6 +1192,33 @@ def issuechecker(resp: object) -> str:
 					return buttons
 				
 				# ======================================================
+				# BẮT SỰ KIỆN QUEST COMPLETE
+				# ======================================================
+				if 'quest complete:' in clean_text and 'to claim your rewards' in clean_text:
+					if client.user.get('username', '').lower() in clean_text or str(client.user.get('id', '')) in clean_text:
+						ui.slowPrinting(f"{at()}{color.okgreen} [AUTO QUEST] {color.reset} Phát hiện hoàn thành Quest! Gửi oquest để Claim...")
+						import threading
+						def _claim_trigger():
+							from time import sleep
+							sleep(2)
+							prefix = getattr(client, 'prefix', 'owo')
+							quest_cmd = f"{prefix}quest" if getattr(client, 'abbreviate_commands', True) else f"{prefix} quest"
+							bot.sendMessage(client.channel, quest_cmd)
+						threading.Thread(target=_claim_trigger, daemon=True).start()
+
+				# ======================================================
+				# BẮT SỰ KIỆN NHẬN QUÀ QUEST
+				# ======================================================
+				if 'you earned' in clean_text and 'from your quest' in clean_text:
+					if client.user.get('username', '').lower() in clean_text or str(client.user.get('id', '')) in clean_text:
+						ui.slowPrinting(f"{at()}{color.okgreen} [AUTO QUEST] {color.reset} Đã nhận quà Quest thành công! Gửi báo cáo Telegram...")
+						from tele_utils import send_telegram_msg
+						import re
+						match = re.search(r'you earned (.*?) from your quest', clean_text)
+						reward = match.group(1).strip().upper() if match else "PHẦN THƯỞNG BÍ ẨN"
+						send_telegram_msg(client, f"🎁 *Auto Quest V3:*\nBáo cáo sếp! Vừa Claim thành công nhiệm vụ và bỏ túi: **{reward}**")
+
+				# ======================================================
 				# 1. BẮT SỰ KIỆN VOTE (từ Components V2)
 				# ======================================================
 				if 'for voting' in clean_text and 'checklist' not in clean_text and 'weekly' not in clean_text:
@@ -1222,28 +1249,111 @@ def issuechecker(resp: object) -> str:
 							threading.Thread(target=_send_oweekly, daemon=True).start()
 				
 				# ======================================================
-				# 2. XỬ LÝ QUEST — Chỉ gửi nội dung quest về Telegram, KHÔNG auto claim
+				# 2. XỬ LÝ QUEST — AUTO QUEST ENGINE
 				# ======================================================
 				if 'quest log' in clean_text or 'quest' in clean_text:
 					quest_lines = []
+					full_quest_text = ""
 					for txt in comp_texts:
-						# Bỏ qua header chứa Quest Log và footer chứa Next quest
+						full_quest_text += txt.lower() + "\n"
 						if 'Quest Log' in txt or 'Next quest:' in txt or 'Next Quest:' in txt:
 							continue
-						# Lấy toàn bộ nội dung phần thân (bao gồm title, mô tả, reward, thanh tiến độ)
 						for line in txt.split('\n'):
 							line = line.strip()
 							if line:
-								# Bỏ format blockquote > của Discord để Telegram hiển thị đẹp hơn (hoặc giữ nguyên tuỳ)
-								# Tuy nhiên Telegram hỗ trợ blockquote HTML nếu muốn. Ở đây mình cứ giữ nguyên text.
 								quest_lines.append(line)
 					
-					if quest_lines and getattr(client, '_quest_reported_date', '') != today:
-						ui.slowPrinting(f"{at()}{color.okcyan} [AUTO QUEST] {color.reset} Gửi nội dung Quest về Telegram...")
-						from tele_utils import send_telegram_msg
-						quest_report = "\n".join(quest_lines)
-						send_telegram_msg(client, f"📜 *Quest Log Ngày Hôm Nay:*\n\n{quest_report}")
-						client._quest_reported_date = today
+					if quest_lines:
+						ui.slowPrinting(f"{at()}{color.okcyan} [AUTO QUEST] {color.reset} Đang phân tích bảng Quest...")
+						
+						if not hasattr(client, '_quest_rerolled_today'): client._quest_rerolled_today = False
+						if not hasattr(client, '_quest_gamble_active'): client._quest_gamble_active = False
+						if getattr(client, '_quest_reset_date', '') != today:
+							client._quest_rerolled_today = False
+							client._quest_reset_date = today
+						
+						buttons = _find_all_buttons(m.get('components', []))
+						claim_btn = next((b for b in buttons if b.get('custom_id') == 'quests:claim' and not b.get('disabled')), None)
+						reroll_btn = next((b for b in buttons if b.get('custom_id') == 'quests:rr' and not b.get('disabled')), None)
+						
+						if claim_btn:
+							ui.slowPrinting(f"{at()}{color.okgreen} [AUTO QUEST] {color.reset} Phát hiện nút CLAIM! Đang nhận thưởng...")
+							client._quest_gamble_active = False # Dừng gamble nếu vừa claim
+							bot.click(
+								m['author']['id'],
+								channelID=m['channel_id'],
+								guildID=m.get('guild_id'),
+								messageID=m['id'],
+								messageFlags=m.get('flags'),
+								customID='quests:claim'
+							)
+						else:
+							needs_reroll = False
+							needs_helper = False
+							has_gamble = False
+							
+							# Luật Reroll: Nếu phần thưởng có cowoncy hoặc quest khó (Battle)
+							if 'cowoncy' in full_quest_text:
+								ui.slowPrinting(f"{at()}{color.warning} [AUTO QUEST] {color.reset} Quà rác (Cowoncy) -> Cần Reroll.")
+								needs_reroll = True
+							elif 'battle with a friend' in full_quest_text:
+								ui.slowPrinting(f"{at()}{color.warning} [AUTO QUEST] {color.reset} Nhiệm vụ khó (Battle) -> Cần Reroll.")
+								needs_reroll = True
+							
+							# Nhờ trợ giúp Helper
+							if 'receive' in full_quest_text:
+								needs_helper = True
+							
+							# Tự farm Gamble
+							if 'gamble' in full_quest_text:
+								has_gamble = True
+							
+							# Tự farm Action
+							if 'send an action' in full_quest_text:
+								rep_target = getattr(client, 'rep_target', '')
+								if rep_target:
+									ui.slowPrinting(f"{at()}{color.okcyan} [AUTO QUEST] {color.reset} Tự động send action cho {rep_target}...")
+									import threading
+									def _send_action():
+										from time import sleep
+										sleep(2)
+										for _ in range(3):
+											# Gửi lệnh vào kênh cày, delay đúng 3s
+											bot.sendMessage(client.channel, f"owo hug {rep_target}")
+											sleep(3)
+									threading.Thread(target=_send_action, daemon=True).start()
+							
+							# Xử lý Reroll
+							if needs_reroll and reroll_btn and not client._quest_rerolled_today:
+								ui.slowPrinting(f"{at()}{color.warning} [AUTO QUEST] {color.reset} Đang bấm REROLL...")
+								bot.click(
+									m['author']['id'],
+									channelID=m['channel_id'],
+									guildID=m.get('guild_id'),
+									messageID=m['id'],
+									messageFlags=m.get('flags'),
+									customID='quests:rr'
+								)
+								client._quest_rerolled_today = True
+							
+							# Cập nhật state
+							client._quest_gamble_active = has_gamble
+							if has_gamble:
+								ui.slowPrinting(f"{at()}{color.okcyan} [AUTO QUEST] {color.reset} Bật chế độ tự động Gamble.")
+							
+							# Gửi oq cho Helper
+							if needs_helper:
+								import time
+								now_ts = time.time()
+								if now_ts - getattr(client, '_quest_last_helper_ping', 0) > 1800:
+									client._quest_last_helper_ping = now_ts
+									ui.slowPrinting(f"{at()}{color.okcyan} [AUTO QUEST] {color.reset} Gửi oq gọi Helper...")
+									import threading
+									def _ping_helper():
+										from time import sleep
+										sleep(2)
+										bot.sendMessage('1461283472403468519', "oq")
+									threading.Thread(target=_ping_helper, daemon=True).start()
 				
 				# ======================================================
 				# 3. XỬ LÝ OCL — Đếm dấu tick ✅ vs blank_box
@@ -1401,6 +1511,21 @@ def runner() -> None:
 				client.totalbattle += 1
 			
 			client.consecutive_no_owo_response += 1
+			
+			# === AUTO QUEST GAMBLE ===
+			if getattr(client, '_quest_gamble_active', False) and not client.stopped:
+				prefix = getattr(client, 'prefix', 'owo')
+				gamble_cmds = [f"{prefix}os 1", f"{prefix}ocf 1", f"{prefix}obj 1"]
+				step = getattr(client, '_quest_gamble_step', 0)
+				cmd = gamble_cmds[step % 3]
+				bot.typingAction(client.channel)
+				import time as _t
+				_t.sleep(random.uniform(0.5, 1.5))
+				bot.sendMessage(client.channel, cmd)
+				ui.slowPrinting(f"{at()}{color.okcyan} [QUEST GAMBLE] {color.reset} {cmd}")
+				client._quest_gamble_step = step + 1
+				client.totalcmd += 1
+				_t.sleep(10)
 			
 		_hb = getattr(client, 'delay_hunt_battle', [12, 15])
 		sleep(random.uniform(float(_hb[0]), float(_hb[1])))
